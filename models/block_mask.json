@@ -1,0 +1,243 @@
+{
+ "updated": "2026-11-29",
+ "days": 126,
+ "thresholds": {
+  "mask_t": 1.0,
+  "mask_gain": 0.01,
+  "unmask_t": 1.5,
+  "unmask_gain": 0.02
+ },
+ "masked": {
+  "sentiment": {
+   "since": "2026-11-28",
+   "max_abs_t": 0.676,
+   "gain_share": 0.0036,
+   "best_feature": "sentiment.vader_n"
+  },
+  "qlib_tra": {
+   "since": "2026-11-28",
+   "max_abs_t": 0.89,
+   "gain_share": 0.0046,
+   "best_feature": "qlib_tra.tra_rank"
+  },
+  "xs_nn": {
+   "since": "2026-11-29",
+   "max_abs_t": 0.246,
+   "gain_share": 0.0,
+   "best_feature": "xs_nn.nn_rank"
+  }
+ },
+ "newly_masked": [
+  "xs_nn"
+ ],
+ "unmasked": [],
+ "protected_without_value": [
+  "qlib"
+ ],
+ "values": {
+  "technical": {
+   "max_abs_t": 11.866683969724917,
+   "gain_share": 0.14280838480759495,
+   "features_scored": 22,
+   "best_feature": "technical.ret_60"
+  },
+  "candles": {
+   "max_abs_t": 2.182938578547505,
+   "gain_share": 0.0033415262423503716,
+   "features_scored": 6,
+   "best_feature": "candles.win_edge_5"
+  },
+  "trend": {
+   "max_abs_t": 10.511156789335208,
+   "gain_share": 0.08542613212494056,
+   "features_scored": 8,
+   "best_feature": "trend.r2_90"
+  },
+  "alpha_factors": {
+   "max_abs_t": 6.189739845676368,
+   "gain_share": 0.01895901625099644,
+   "features_scored": 2,
+   "best_feature": "alpha_factors.af_pred"
+  },
+  "market_regime": {
+   "max_abs_t": null,
+   "gain_share": 0.10361119440630914,
+   "features_scored": 0,
+   "best_feature": null
+  },
+  "talib_candles": {
+   "max_abs_t": 5.354418218839704,
+   "gain_share": 0.004134870705858671,
+   "features_scored": 27,
+   "best_feature": "talib_candles.cdlhikkakemod"
+  },
+  "trendet": {
+   "max_abs_t": 5.546731973161298,
+   "gain_share": 0.010255024788952113,
+   "features_scored": 2,
+   "best_feature": "trendet.tt_down_len"
+  },
+  "sentiment": {
+   "max_abs_t": 0.6762775088800401,
+   "gain_share": 0.0035856490737006673,
+   "features_scored": 4,
+   "best_feature": "sentiment.vader_n"
+  },
+  "news_llm": {
+   "max_abs_t": 6.997773916497447,
+   "gain_share": 0.0037181644420003273,
+   "features_scored": 6,
+   "best_feature": "news_llm.llm_n_items"
+  },
+  "qlib": {
+   "max_abs_t": 0.08547634352517858,
+   "gain_share": 0.004033810664024077,
+   "features_scored": 2,
+   "best_feature": "qlib.qlib_rank"
+  },
+  "qlib_tra": {
+   "max_abs_t": 0.8895190775014632,
+   "gain_share": 0.004616383911813006,
+   "features_scored": 2,
+   "best_feature": "qlib_tra.tra_rank"
+  },
+  "freqtrade": {
+   "max_abs_t": 3.5859875087794166,
+   "gain_share": 0.0056804320302786555,
+   "features_scored": 3,
+   "best_feature": "freqtrade.vwap_ratio"
+  },
+  "trading_agents": {
+   "max_abs_t": null,
+   "gain_share": null,
+   "features_scored": 0,
+   "best_feature": null
+  },
+  "ai_hedge_fund": {
+   "max_abs_t": null,
+   "gain_share": null,
+   "features_scored": 0,
+   "best_feature": null
+  },
+  "strategy_zoo": {
+   "max_abs_t": 7.349323399109479,
+   "gain_share": 0.005443139214149481,
+   "features_scored": 11,
+   "best_feature": "strategy_zoo.ak_rsi"
+  },
+  "es_agent": {
+   "max_abs_t": 3.819054548072298,
+   "gain_share": 0.006320697804855688,
+   "features_scored": 3,
+   "best_feature": "es_agent.es_buy"
+  },
+  "dl_forecast": {
+   "max_abs_t": 2.8859470449221702,
+   "gain_share": 0.008892591591667328,
+   "features_scored": 2,
+   "best_feature": "dl_forecast.dl_pred"
+  },
+  "dqn_agent": {
+   "max_abs_t": 4.756834421856523,
+   "gain_share": 0.003360111136028523,
+   "features_scored": 3,
+   "best_feature": "dqn_agent.dqn_action"
+  },
+  "llm_trader": {
+   "max_abs_t": null,
+   "gain_share": null,
+   "features_scored": 0,
+   "best_feature": null
+  },
+  "ta_keras": {
+   "max_abs_t": 4.299572927480374,
+   "gain_share": 0.03771625188426238,
+   "features_scored": 4,
+   "best_feature": "ta_keras.akm_price_chg"
+  },
+  "pandas_ta": {
+   "max_abs_t": 6.93219716509464,
+   "gain_share": 0.03800306911175687,
+   "features_scored": 9,
+   "best_feature": "pandas_ta.pta_tsi"
+  },
+  "pypfopt": {
+   "max_abs_t": 4.345193241569874,
+   "gain_share": 0.12433873019245552,
+   "features_scored": 4,
+   "best_feature": "pypfopt.po_invvol_w"
+  },
+  "alpha101": {
+   "max_abs_t": 3.6219738421770726,
+   "gain_share": 0.03727574748314561,
+   "features_scored": 13,
+   "best_feature": "alpha101.a003"
+  },
+  "finbert": {
+   "max_abs_t": 1.87823430833973,
+   "gain_share": 0.002519538990657612,
+   "features_scored": 4,
+   "best_feature": "finbert.fb_net"
+  },
+  "chronos": {
+   "max_abs_t": 3.9354631265657245,
+   "gain_share": 0.0410085740107364,
+   "features_scored": 4,
+   "best_feature": "chronos.chr_spread_5"
+  },
+  "chronos2": {
+   "max_abs_t": 3.215961400795597,
+   "gain_share": 0.02660448897910994,
+   "features_scored": 4,
+   "best_feature": "chronos2.c2_spread5"
+  },
+  "kronos": {
+   "max_abs_t": 8.854522978307482,
+   "gain_share": 0.017038910530753765,
+   "features_scored": 3,
+   "best_feature": "kronos.kr_ret_5"
+  },
+  "timesfm": {
+   "max_abs_t": 3.4707160255064835,
+   "gain_share": 0.017709630211914747,
+   "features_scored": 3,
+   "best_feature": "timesfm.tfm_ret_5"
+  },
+  "factors": {
+   "max_abs_t": 8.994938457212626,
+   "gain_share": 0.16206421601854887,
+   "features_scored": 10,
+   "best_feature": "factors.sec_rel_3m"
+  },
+  "fundamentals": {
+   "max_abs_t": 8.430622123052675,
+   "gain_share": 0.08153371339113831,
+   "features_scored": 8,
+   "best_feature": "fundamentals.f_growth"
+  },
+  "xs_rank": {
+   "max_abs_t": 7.139919878209186,
+   "gain_share": null,
+   "features_scored": 2,
+   "best_feature": "xs_rank.xs_score"
+  },
+  "xs_nn": {
+   "max_abs_t": 0.2456788252667535,
+   "gain_share": null,
+   "features_scored": 2,
+   "best_feature": "xs_nn.nn_rank"
+  },
+  "xs_tabpfn": {
+   "max_abs_t": 7.7367487167129845,
+   "gain_share": null,
+   "features_scored": 2,
+   "best_feature": "xs_tabpfn.pfn_score"
+  },
+  "reliability": {
+   "max_abs_t": 13.11274840191668,
+   "gain_share": null,
+   "features_scored": 22,
+   "best_feature": "reliability.rel_dqn_agent"
+  }
+ }
+}

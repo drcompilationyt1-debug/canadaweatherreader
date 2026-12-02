@@ -1,0 +1,40 @@
+{
+ "features": [
+  "ret_open",
+  "ret_max",
+  "ret_min",
+  "dd_from_max",
+  "gain_vs_max",
+  "time_frac",
+  "vol",
+  "last_ret",
+  "last4",
+  "gap"
+ ],
+ "fitted_at": "2026-12-02T13:25:02.325140+00:00",
+ "metrics": {
+  "kind": "lightgbm",
+  "n_train": 274198,
+  "n_holdout": 25918,
+  "days": 45,
+  "holdout_days": [
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-27",
+   "2026-11-30",
+   "2026-12-01"
+  ],
+  "base_rate": 0.4852077695679764,
+  "auc": 0.4924695724662829,
+  "hit_rate": 0.5243460143529594,
+  "exit_rate": 0.03487923450883556,
+  "gain_when_exit": -0.01184053655473952,
+  "gain_all": -0.003438620569017408
+ },
+ "tickers": 288,
+ "timeframe": "15Min",
+ "fee_rt": 0.000398,
+ "start": "2026-09-29",
+ "end": "2026-12-01",
+ "file": "model.txt"
+}
