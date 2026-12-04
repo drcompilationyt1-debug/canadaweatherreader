@@ -255,3 +255,37 @@ def test_rolling_train_end():
     resolved = load_config(overrides=["data.train_end=rolling:12"]).get_path("data.train_end")
     assert resolved == rolling_train_end(12) and resolved.endswith("-01")
     assert load_config(overrides=["data.train_end=2022-12-31"]).get_path("data.train_end") == "2022-12-31"
+
+
+def test_low_memory_stops_the_background_trainer_and_is_logged(cfg, tmp_path, monkeypatch):
+    import stockbot.execution.session as sess
+    from stockbot.execution.session import mem_available_mb
+
+    mi = tmp_path / "meminfo"
+    mi.write_text("MemTotal:       16384000 kB\nMemAvailable:    2048000 kB\n")
+    assert mem_available_mb(str(mi)) == 2000.0
+    assert mem_available_mb(str(tmp_path / "missing")) is None                  # Windows / no /proc: the guard stays quiet
+
+    class Trainer:
+        def __init__(self):
+            self.rc, self.stopped = None, False
+
+        def poll(self):
+            return self.rc
+
+        def terminate(self):
+            self.stopped, self.rc = True, -15
+
+        def wait(self, timeout=None):
+            return self.rc
+
+    clock = FakeClock(ny("2026-12-04 10:00"))
+    s = TradingSession(cfg, mode="paper", hours=1, train=False, clock=clock, sleep=clock.sleep, min_free_mb=1500)
+    s.trainer, s.summary = Trainer(), {"trainer": {}}
+    free = iter([4000.0, 1200.0])
+    monkeypatch.setattr(sess, "mem_available_mb", lambda: next(free))
+    s._memory_guard()
+    assert not s.trainer.stopped                                                 # plenty free: the trainer keeps going
+    s._memory_guard()
+    assert s.trainer.stopped and s.summary["trainer"]["stopped_for_memory_mb"] == 1200   # short: it is stopped, the session lives
+    assert s.memory["min_free_mb"] == 1200 and s.memory["checks"] == 2

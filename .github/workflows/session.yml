@@ -193,12 +193,17 @@ jobs:
       #  process while the LLM agents warm up before the open: session.learn_before_open)
       - name: session
         if: ${{ steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true' }}
-        run: >
-          timeout 338m python -m stockbot session --mode ${{ inputs.mode || 'alpaca' }} --deadline-minutes 330 --deadline-at "$JOB_DEADLINE"
-          --hours ${{ inputs.hours || '4' }}
-          
-          ${{ inputs.dry_run == true && '--dry-run' || '' }}
-          ${{ inputs.train == false && '--no-train' || '' }}
+        run: |
+          # the kill is anchored on the job deadline, not on this step's start, and escalates to SIGKILL: on Dec 4 2026 a hung
+          # session outlived a step-relative "timeout 338m" and GitHub cancelled the job before the review and the state save
+          set -o pipefail
+          left=$(( ( $(date -u -d "$JOB_DEADLINE" +%s) - $(date -u +%s) ) / 60 + 3 ))
+          mkdir -p data/paper/sessions
+          ls -1t data/paper/sessions/session_*.log 2>/dev/null | tail -n +10 | xargs -r rm -f   # keep the last ten days of logs
+          timeout -k 90s "${left}m" python -m stockbot session --mode ${{ inputs.mode || 'alpaca' }} --deadline-minutes 330 --deadline-at "$JOB_DEADLINE" \
+            --hours ${{ inputs.hours || '4' }} \
+            ${{ inputs.dry_run == true && '--dry-run' || '' }} \
+            ${{ inputs.train == false && '--no-train' || '' }} 2>&1 | tee -a "data/paper/sessions/session_$(date +%F).log"
       - name: daily review (what we did vs the alternatives, every move that was available, where the regret came from)
         if: ${{ always() && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
         run: |
@@ -231,6 +236,7 @@ jobs:
             reports/dashboard.html
             data/paper/sessions/session_*.json
             data/paper/sessions/session_*.jsonl
+            data/paper/sessions/session_*.log
             data/experience/reviews/day_*.json
             data/paper/sessions/small/session_*.json
             data/experience/small/reviews/day_*.json

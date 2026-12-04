@@ -38,6 +38,18 @@ from .runner import TradingRunner
 log = get_logger(__name__)
 
 
+def mem_available_mb(meminfo: str = "/proc/meminfo") -> float | None:
+    """MemAvailable from /proc/meminfo in MB (the Linux runner); None where it cannot be read."""
+    try:
+        with open(meminfo, encoding="ascii") as f:
+            for line in f:
+                if line.startswith("MemAvailable:"):
+                    return float(line.split()[1]) / 1024.0
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
 class TradingSession:
     def __init__(self, cfg: Config, mode: str = "alpaca", hours: float | None = None, dry_run: bool = False, offline: bool = False,
                  with_llm: bool = True, train: bool | None = None, clock: MarketClock | None = None,
@@ -60,6 +72,10 @@ class TradingSession:
         self.train_n_envs = int(s.get("train_n_envs", 3))
         self.train_seeds = s.get("train_seeds")
         self.reuse_dataset_days = float(s.get("reuse_dataset_days", 7))
+        # the background trainer is stopped when the machine runs short of memory: on Dec 3 and Dec 4 2026 the session
+        # overran its deadline (the runner "lost communication", then the job was killed) and nothing was saved
+        self.min_free_mb = float(s.get("min_free_mb", 1500) or 0)
+        self.memory: dict = {}
         self.log_dir: Path = cfg.path("session.log_dir", "data/paper/sessions")
         # the whole session (wait, watch, review, trainer wind-down) must end within this many minutes of
         # starting: GitHub kills a job at 6 h, so the workflow passes ~300 and everything is planned to fit
@@ -110,10 +126,32 @@ class TradingSession:
 
     def _sleep_until(self, when: datetime, step: float = 30.0) -> None:
         while True:
+            self._memory_guard()
             remaining = (when - self.now()).total_seconds()
             if remaining <= 0:
                 return
             self.sleep(min(step, remaining))
+
+    def _memory_guard(self) -> None:
+        """Track the free memory; stop the background trainer (optional work) before it starves the trading loop."""
+        free = mem_available_mb()
+        if free is None:
+            return
+        m = self.memory
+        m["checks"] = m.get("checks", 0) + 1
+        if free < m.get("min_free_mb", float("inf")):
+            m["min_free_mb"], m["min_at"] = round(free), self.now().isoformat(timespec="seconds")
+        if self.min_free_mb <= 0 or free >= self.min_free_mb or self.trainer is None or self.trainer.poll() is not None:
+            return
+        log.warning("only %.0f MB of memory free - stopping the background trainer so the session can finish", free)
+        self.trainer.terminate()
+        try:
+            self.trainer.wait(30)
+        except Exception:  # noqa: BLE001
+            self.trainer.kill()
+        m["trainer_stopped_at"] = self.now().isoformat(timespec="seconds")
+        if isinstance(self.summary.get("trainer"), dict):
+            self.summary["trainer"]["stopped_for_memory_mb"] = round(free)
 
     def _log_file(self, date: str, account: str | None = None) -> Path:
         d = self.account_dirs.get(account, self.log_dir) if account else self.log_dir
@@ -367,6 +405,7 @@ class TradingSession:
             return
         deadline = time.time() + grace_minutes * 60.0
         while self.trainer.poll() is None and time.time() < deadline:
+            self._memory_guard()
             self.sleep(10.0)
         if self.trainer.poll() is None:
             log.warning("trainer still running %.0f minutes after the session - terminating it", grace_minutes)
@@ -606,6 +645,8 @@ class TradingSession:
             if hard is not None:
                 grace = max(1.0, (hard - self.now()).total_seconds() / 60.0)
             self.finish_trainer(grace)
+        if self.memory:
+            self.summary["memory"] = dict(self.memory)
         if not self.dry_run:
             try:
                 from ..report import build_dashboard
