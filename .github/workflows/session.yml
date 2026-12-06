@@ -35,6 +35,10 @@ on:
         description: "train in the background during the session"
         type: boolean
         default: true
+      forecast_only:
+        description: "no session: fresh votes and ranks from the latest bars, nothing sent or saved"
+        type: boolean
+        default: false
       gate:
         description: "only run near the open (uncheck to run a session right now, waiting for the open if needed)"
         type: boolean
@@ -187,7 +191,7 @@ jobs:
             && timeout 8m python scripts/qlib_train.py \
             || echo "qlib refresh failed - the block keeps its last scores (signals.qlib.max_age_bars)"
       - name: intraday exit model (from the broker's 15-min bars - when should a held name have been sold?)
-        if: ${{ !(inputs.dry_run == true) && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
+        if: ${{ !(inputs.dry_run == true || inputs.forecast_only == true) && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
         run: timeout 8m python -m stockbot intraday-fit --days 40 || true
       # (the session itself learns from yesterday - and any finished week / month / year not learned yet - in a background
       #  process while the LLM agents warm up before the open: session.learn_before_open)
@@ -200,20 +204,24 @@ jobs:
           left=$(( ( $(date -u -d "$JOB_DEADLINE" +%s) - $(date -u +%s) ) / 60 + 3 ))
           mkdir -p data/paper/sessions
           ls -1t data/paper/sessions/session_*.log 2>/dev/null | tail -n +10 | xargs -r rm -f   # keep the last ten days of logs
+          if [ "${{ inputs.forecast_only == true }}" = "true" ]; then
+            timeout -k 90s 60m python -m stockbot forecast --mode ${{ inputs.mode || 'alpaca' }} 2>&1 | tee "data/paper/sessions/forecast_$(date +%F).log"
+            exit 0
+          fi
           timeout -k 90s "${left}m" python -m stockbot session --mode ${{ inputs.mode || 'alpaca' }} --deadline-minutes 330 --deadline-at "$JOB_DEADLINE" \
             --hours ${{ inputs.hours || '4' }} \
             ${{ inputs.dry_run == true && '--dry-run' || '' }} \
             ${{ inputs.train == false && '--no-train' || '' }} 2>&1 | tee -a "data/paper/sessions/session_$(date +%F).log"
       - name: daily review (what we did vs the alternatives, every move that was available, where the regret came from)
-        if: ${{ always() && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
+        if: ${{ always() && !(inputs.forecast_only == true) && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
         run: |
           python -m stockbot review --period day || true
           python -m stockbot review --period day --account small || true
       - name: learn any finished unit the morning could not (fallback; usually a quick skip - today's close is not in yet)
-        if: ${{ always() && !(inputs.dry_run == true) && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
+        if: ${{ always() && !(inputs.dry_run == true || inputs.forecast_only == true) && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
         run: timeout 10m python -m stockbot review --learn --due --max-minutes 8 --offline || true
       - name: account (the broker's equity per day and every fill, cached with the state)
-        if: ${{ always() && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
+        if: ${{ always() && !(inputs.forecast_only == true) && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
         run: |
           python -m stockbot account --sync --close-dust 500 --period 1M --days 25 --fills 25 || true
           python -m stockbot account --account small --sync --close-dust 500 --period 1M --days 25 --fills 25 || true
@@ -223,10 +231,10 @@ jobs:
           python -m stockbot forecast --no-refresh || true
           python -m stockbot news-score | tail -40 || true
       - name: experience
-        if: ${{ always() && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
+        if: ${{ always() && !(inputs.forecast_only == true) && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}
         run: python -m stockbot experience || true
       - name: save state
-        if: ${{ always() && !(inputs.dry_run == true) && steps.restore.outcome == 'success' }}
+        if: ${{ always() && !(inputs.dry_run == true || inputs.forecast_only == true) && steps.restore.outcome == 'success' }}
         run: python scripts/ci_state.py save
       - uses: actions/upload-artifact@v4
         if: ${{ always() && (steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true') }}

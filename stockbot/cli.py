@@ -504,6 +504,12 @@ def cmd_forecast(cfg, args) -> int:
         mode = args.mode or cfg.get_path("execution.mode", "paper")
         runner = TradingRunner(cfg, mode=mode, offline=args.offline, with_llm=not args.no_llm, allow_closed=True)
         runner.cycle(dry_run=True, refresh=not args.offline)
+        ema = runner.state.get("score_ema") or {}
+        sc = ema.get("today") or {}
+        if sc:
+            print(f"== rank (smoothed score, bars to {ema.get('date')}) ==")
+            for i, t in enumerate(sorted(sc, key=sc.get, reverse=True), 1):
+                print(f"{i:4d} {t:8s} {sc[t]:+.4f}")
         rows = {t: {k: v["vote"] for k, v in votes.items()} | {"consensus": round(consensus(votes), 2)}
                 for t, votes in runner.last_votes.items()}
         latest = pd.DataFrame(rows).T
