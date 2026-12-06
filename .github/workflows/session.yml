@@ -203,7 +203,7 @@ jobs:
           set -o pipefail
           left=$(( ( $(date -u -d "$JOB_DEADLINE" +%s) - $(date -u +%s) ) / 60 + 3 ))
           mkdir -p data/paper/sessions
-          ls -1t data/paper/sessions/session_*.log 2>/dev/null | tail -n +10 | xargs -r rm -f   # keep the last ten days of logs
+          ls -1t data/paper/sessions/session_*.log 2>/dev/null | tail -n +10 | xargs -r rm -f || true   # keep the last ten days of logs
           if [ "${{ inputs.forecast_only == true }}" = "true" ]; then
             timeout -k 90s 60m python -m stockbot forecast --mode ${{ inputs.mode || 'alpaca' }} 2>&1 | tee "data/paper/sessions/forecast_$(date +%F).log"
             exit 0
