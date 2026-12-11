@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The position has lost over 8% from entry (-29.21% vs -8% limit), exceeding the mandatory stop\u2011loss rule. Capital protection takes precedence, so the entire position must be closed immediately."}

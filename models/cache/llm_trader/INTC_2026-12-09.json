@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -47.27%, far exceeding the -8% loss rule which mandates immediate closure. The peak PnL was +24.34% and the position has retraced over 70% of that gain, confirming the need to exit rather than hold or add. Closing protects capital."}

@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -16.39%, exceeding the -8% loss limit that mandates closure. Risk rules prioritize capital protection; therefore the position must be fully closed."}
