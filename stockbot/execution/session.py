@@ -144,11 +144,7 @@ class TradingSession:
         if self.min_free_mb <= 0 or free >= self.min_free_mb or self.trainer is None or self.trainer.poll() is not None:
             return
         log.warning("only %.0f MB of memory free - stopping the background trainer so the session can finish", free)
-        self.trainer.terminate()
-        try:
-            self.trainer.wait(30)
-        except Exception:  # noqa: BLE001
-            self.trainer.kill()
+        stop_process(self.trainer, 30.0)
         m["trainer_stopped_at"] = self.now().isoformat(timespec="seconds")
         if isinstance(self.summary.get("trainer"), dict):
             self.summary["trainer"]["stopped_for_memory_mb"] = round(free)
@@ -350,7 +346,7 @@ class TradingSession:
             return
         cmd = self.learn_command(minutes)
         log.info("pre-open learner (up to %.0f min, alongside the warm-up): %s", minutes, " ".join(cmd[2:]))
-        self.learner = subprocess.Popen(cmd, cwd=str(ROOT))
+        self.learner = _spawn(cmd)
         self.learn_info = {"cmd": cmd[2:], "minutes": round(minutes, 1), "started": self.now().isoformat(timespec="seconds"), "t0": time.time()}
 
     def finish_learner(self) -> None:
@@ -364,12 +360,10 @@ class TradingSession:
             self.learner.wait(timeout=budget + 30.0)
         except subprocess.TimeoutExpired:
             log.warning("pre-open learner still running at the margin - stopping it")
-            self.learner.terminate()
-            try:
-                self.learner.wait(timeout=30.0)
-            except subprocess.TimeoutExpired:
-                self.learner.kill()
+            stop_process(self.learner, 30.0)
             killed = True
+        else:
+            stop_process(self.learner, 0.0)     # finished: sweep anything it left behind
         self.learn_info.update({"returncode": self.learner.returncode, "killed": killed,
                                 "seconds": round(time.time() - self.learn_info.pop("t0", time.time()), 1)})
         state = self.cfg.path("train.checkpoint_dir", "models/policy") / "hindsight.json"
@@ -397,7 +391,7 @@ class TradingSession:
         minutes = self.train_minutes or max(1.0, (until - self.now()).total_seconds() / 60.0 - self.end_margin_minutes)
         cmd = self.trainer_command(minutes)
         log.info("background trainer: %s", " ".join(cmd[2:]))
-        self.trainer = subprocess.Popen(cmd, cwd=str(ROOT))
+        self.trainer = _spawn(cmd)
         self.summary["trainer"] = {"cmd": cmd[2:], "minutes": round(minutes, 1), "started": self.now().isoformat(timespec="seconds")}
 
     def finish_trainer(self, grace_minutes: float) -> None:
@@ -409,11 +403,9 @@ class TradingSession:
             self.sleep(10.0)
         if self.trainer.poll() is None:
             log.warning("trainer still running %.0f minutes after the session - terminating it", grace_minutes)
-            self.trainer.terminate()
-            try:
-                self.trainer.wait(60)
-            except Exception:  # noqa: BLE001
-                self.trainer.kill()
+            stop_process(self.trainer, 60.0)
+        else:
+            stop_process(self.trainer, 0.0)     # finished: sweep anything it left behind
         rc = self.trainer.returncode
         self.summary["trainer"]["returncode"] = rc
         self.summary["trainer"]["finished"] = self.now().isoformat(timespec="seconds")
@@ -659,6 +651,51 @@ class TradingSession:
         log.info("session done: equity %.2f -> %.2f (%+.2f%%), avg move %+.2f%%, summary %s", self.summary.get("equity_open", 0.0),
                  final["equity"], 100 * self.summary["session_return"], 100 * final["mean_move"], out)
         return self.summary
+
+
+def _spawn(cmd: list[str]) -> subprocess.Popen:
+    # same process group as the session on purpose: the workflow's deadline kill (timeout) still reaches every helper
+    return subprocess.Popen(cmd, cwd=str(ROOT))
+
+
+def stop_process(proc: subprocess.Popen, wait: float = 30.0) -> None:
+    """Terminate a helper and everything it started, then kill whatever is left.
+
+    A leftover grandchild (e.g. an env worker of a terminated trainer) keeps the session's stdout pipe open, so
+    ``python ... | tee`` never ends: on Dec 7 2026 the session finished but the step hung until GitHub cancelled the job.
+    The descendants are listed before the helper is stopped - once it dies they are reparented and can no longer be found."""
+    try:
+        import psutil
+
+        kids = psutil.Process(proc.pid).children(recursive=True)
+    except Exception:  # noqa: BLE001  (no psutil, or the helper is already gone)
+        kids = []
+    procs = ([proc] if proc.poll() is None else [])
+    for p in procs:
+        p.terminate()
+    for k in kids:
+        try:
+            k.terminate()
+        except Exception:  # noqa: BLE001
+            pass
+    if procs:
+        try:
+            proc.wait(wait)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            try:
+                proc.wait(10)
+            except subprocess.TimeoutExpired:
+                pass
+    if kids:
+        try:
+            import psutil
+
+            _, alive = psutil.wait_procs(kids, timeout=min(wait, 10.0) if wait > 0 else 3.0)
+            for k in alive:
+                k.kill()
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def session_slot(clock: MarketClock, before_minutes: float, after_minutes: float = 30.0) -> tuple[bool, str]:
