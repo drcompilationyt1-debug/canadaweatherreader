@@ -1,0 +1,51 @@
+name: watch
+# In-day alerts and the close note for the personal book (stockbot/notify.py).  Two halves a day; each schedule
+# comes as a pair (New York winter / summer time) and the script's clock check skips the one that is off-hours.
+on:
+  schedule:
+    - cron: "35 13,14 * * 1-5"   # morning half, from 09:35 New York
+    - cron: "55 16,17 * * 1-5"   # afternoon half to 16:05, then the close note
+  workflow_dispatch:
+    inputs:
+      what:
+        type: choice
+        options: [auto, eod, morning]
+        default: auto
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install (light)
+        run: pip install -q yfinance requests numpy pandas tzdata
+      - name: ranking from the state branch
+        run: |
+          git fetch -q --depth 1 origin state && git show origin/state:data/paper/runner_alpaca.json > /tmp/runner.json \
+            || echo "{}" > /tmp/runner.json
+      - uses: actions/cache/restore@v4
+        with:
+          path: .notify
+          key: notify-${{ github.run_id }}
+          restore-keys: notify-
+      - name: watch
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MY_BOOK: ${{ secrets.MY_BOOK }}
+        run: python -m stockbot.notify ${{ inputs.what || 'auto' }} --rank-file /tmp/runner.json
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .notify
+          key: notify-${{ github.run_id }}
