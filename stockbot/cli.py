@@ -510,6 +510,11 @@ def cmd_forecast(cfg, args) -> int:
             print(f"== rank (smoothed score, bars to {ema.get('date')}) ==")
             for i, t in enumerate(sorted(sc, key=sc.get, reverse=True), 1):
                 print(f"{i:4d} {t:8s} {sc[t]:+.4f}")
+            if getattr(args, "rank_out", None):
+                from pathlib import Path
+
+                Path(args.rank_out).parent.mkdir(parents=True, exist_ok=True)
+                Path(args.rank_out).write_text(json.dumps({"score_ema": {"date": ema.get("date"), "today": sc}}), encoding="utf-8")
         rows = {t: {k: v["vote"] for k, v in votes.items()} | {"consensus": round(consensus(votes), 2)}
                 for t, votes in runner.last_votes.items()}
         latest = pd.DataFrame(rows).T
@@ -963,6 +968,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-refresh", action="store_true", help="show the votes recorded by the last cycle instead of computing fresh ones")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--no-llm", action="store_true")
+    p.add_argument("--rank-out", help="also write the fresh ranking (score_ema) to this JSON file")
     p.set_defaults(fn=cmd_forecast)
 
     p = sub.add_parser("autopilot", help="keep running: trade every weekday after the close, retrain monthly")

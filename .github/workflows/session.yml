@@ -39,6 +39,10 @@ on:
         description: "no session: fresh votes and ranks from the latest bars, nothing sent or saved"
         type: boolean
         default: false
+      brief:
+        description: "with forecast_only: then push the morning brief (fresh ranks) to the phone at 08:00 New York"
+        type: boolean
+        default: false
       gate:
         description: "only run near the open (uncheck to run a session right now, waiting for the open if needed)"
         type: boolean
@@ -197,6 +201,9 @@ jobs:
       #  process while the LLM agents warm up before the open: session.learn_before_open)
       - name: session
         if: ${{ steps.gate.outcome == 'skipped' || steps.gate.outputs.proceed == 'true' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MY_BOOK: ${{ secrets.MY_BOOK }}
         run: |
           # the kill is anchored on the job deadline, not on this step's start, and escalates to SIGKILL: on Dec 4 2026 a hung
           # session outlived a step-relative "timeout 338m" and GitHub cancelled the job before the review and the state save
@@ -207,7 +214,13 @@ jobs:
           mkdir -p data/paper/sessions
           ls -1t data/paper/sessions/session_*.log 2>/dev/null | tail -n +10 | xargs -r rm -f || true   # keep the last ten days of logs
           if [ "${{ inputs.forecast_only == true }}" = "true" ]; then
-            timeout -k 90s 150m python -m stockbot forecast --no-llm --mode ${{ inputs.mode || 'alpaca' }} 2>&1 | tee "data/paper/sessions/forecast_$(date +%F).log"
+            timeout -k 90s 150m python -m stockbot forecast --no-llm --mode ${{ inputs.mode || 'alpaca' }} --rank-out /tmp/rank_now.json 2>&1 \
+              | tee "data/paper/sessions/forecast_$(date +%F).log" || true
+            if [ "${{ inputs.brief == true }}" = "true" ]; then
+              # fresh ranks (bars to the last close) if the forecast finished, else the saved ones
+              [ -s /tmp/rank_now.json ] || cp data/paper/runner_alpaca.json /tmp/rank_now.json || true
+              timeout 200m python -m stockbot.notify brief --send-at 08:00 --rank-file /tmp/rank_now.json || true
+            fi
             exit 0
           fi
           timeout -k 90s "${left}m" python -m stockbot session --mode ${{ inputs.mode || 'alpaca' }} --deadline-minutes 330 --deadline-at "$JOB_DEADLINE" \
