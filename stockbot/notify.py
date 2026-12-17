@@ -328,7 +328,7 @@ def us_quote(ticker: str) -> dict:
 
 def actions(book: dict, quotes: dict[str, dict], ranks: dict[str, int], order: list[str], today: date) -> list[str]:
     """What to do: (1) with the cash in the book, (2) general limits that do not depend on cash.  Sells always carry a quantity."""
-    out = [f"💵 WITH YOUR CASH  (free {money(book.get('cash', 0.0) - open_buy_cost(book))})"]
+    out = [f"🟢 YOUR BOOK: BUY  (free cash {money(book.get('cash', 0.0) - open_buy_cost(book))})"]
     free = book.get("cash", 0.0) - open_buy_cost(book)
     held_sells = {o[0] for o in book["orders"] if o[1] == "sell"}
     for code, side, px, units, exp in book["orders"]:
@@ -352,22 +352,24 @@ def actions(book: dict, quotes: dict[str, dict], ranks: dict[str, int], order: l
                            + f"×{n_lo} @ {lo:.2f}  = {money(n_hi * hi + n_lo * lo)}")
     else:
         out.append("✋ No new buys - your open orders already use the cash")
+    out += ["", "🔴 YOUR BOOK: SELL  (≈30% to fill in 2 weeks, never below cost)"]
     for code, (units, avg) in book["hold"].items():
         q = quotes.get(code, {})
         now = q.get("cdr_est") or q.get("cdr_prev")
-        if not now or not q.get("vol") or code in held_sells:
+        if code in held_sells:
+            sells = [o for o in book["orders"] if o[0] == code and o[1] == "sell"]
+            out.append(f"• {code}: already selling " + ", ".join(f"×{o[3]} @ {o[2]:.2f}" for o in sells))
+            continue
+        if not now or not q.get("vol"):
             continue
         key = symbols(book, code)[2]
         rk = ranks.get(key) if key else None
         gain = now / avg - 1
-        qty = units // 2 if (rk and rk > 150 and gain >= 0.08) else units // 3 if gain >= 0.15 else 0
-        if qty >= 1:
-            px = round(max(level_for_odds(now, q["vol"], 10, 0.40, down=False), avg * 1.03), 2)   # never below cost
-            out.append(f"🔴 SELL {qty} of {units} {code} @ {px:.2f}  (+{px / avg - 1:.0%} on cost{f' · bot #{rk}' if rk else ''})")
-    if len(out) == 1:
-        out.append("✅ Nothing new - keep your orders")
+        qty = max(1, units // 2 if (rk and rk > 150 and gain >= 0.08) else units // 3)
+        px = round(max(level_for_odds(now, q["vol"], 10, 0.30, down=False), avg * 1.03), 2)
+        out.append(f"• {code}: sell {qty} of {units} @ {px:.2f}  (+{px / avg - 1:.0%} on cost{f' · bot #{rk}' if rk else ''})")
 
-    out += ["", "🎯 LIMIT LEVELS  (any cash)", "   buy ≈60% / ≈30% to fill in 2 weeks · sell ≈30%"]
+    out += ["", "🎯 GENERAL BUY LEVELS  (any cash: ≈60% / ≈30% to fill in 2 weeks)"]
     for c in codes(book):
         q = quotes.get(c, {})
         now = q.get("cdr_est") or q.get("cdr_prev")
@@ -375,12 +377,7 @@ def actions(book: dict, quotes: dict[str, dict], ranks: dict[str, int], order: l
             continue
         hi = level_for_odds(now, q["vol"], 10, 0.60)
         lo = level_for_odds(now, q["vol"], 10, 0.30)
-        line = f"• {c}  buy {hi:.2f} / {lo:.2f}"
-        if c in book["hold"]:
-            units = book["hold"][c][0]
-            sell = max(level_for_odds(now, q["vol"], 10, 0.30, down=False), book["hold"][c][1] * 1.03)   # never below cost
-            line += f"  ·  sell {max(1, units // 3)} of {units} @ {sell:.2f}"
-        out.append(line)
+        out.append(f"• {c}  buy {hi:.2f} / {lo:.2f}")
     extra = [t for t in order[:5] if t not in {symbols(book, c)[2] for c in codes(book)}]
     for t in extra:
         q = us_quote(t)
