@@ -215,7 +215,7 @@ def money(x: float) -> str:
 
 def _us(q: dict, cdr_price: float) -> str:
     r = q.get("ratio")
-    return f" = ~US${cdr_price / r:.1f}" if r else ""
+    return f" ≈ US${cdr_price / r:.1f}" if r else ""
 
 
 def order_lines(book: dict, quotes: dict[str, dict], today: date, live: bool) -> list[str]:
@@ -233,12 +233,12 @@ def order_lines(book: dict, quotes: dict[str, dict], today: date, live: bool) ->
         try:
             left = trading_days_until(date.fromisoformat(exp), today)
             if left <= 0:
-                tag = " EXPIRES TODAY"
+                tag = "  ⚠️ EXPIRES TODAY"
             elif left <= 2:
-                tag = f" expires in {left}d"
+                tag = f"  ⚠️ expires in {left}d"
         except ValueError:
             pass
-        lines.append(f"{code} {side} {units} @ {px:.2f}{_us(q, px)} ({dist:+.1%}) odds 1w {o5:.0%} / 1m {o20:.0%}{tag}")
+        lines.append(f"{'🟢' if side == 'buy' else '🔴'} {code} {side} ×{units} @ {px:.2f}{_us(q, px)} ({dist:+.1%})\n      odds 1w {o5:.0%} · 1m {o20:.0%}{tag}")
     return lines
 
 
@@ -248,7 +248,7 @@ def holding_lines(book: dict, quotes: dict[str, dict], ranks: dict[str, int], li
         q = quotes.get(code, {})
         px = q.get("cdr") if live else q.get("cdr_est") or q.get("cdr_prev")
         key = symbols(book, code)[2]
-        rk = f" rank {ranks[key]}" if key and key in ranks else ""
+        rk = f" · bot #{ranks[key]}" if key and key in ranks else ""
         if not px:
             lines.append(f"{code} {units} @ {avg:.2f}{rk}")
             continue
@@ -256,10 +256,10 @@ def holding_lines(book: dict, quotes: dict[str, dict], ranks: dict[str, int], li
         cost += units * avg
         day = ""
         if live and q.get("cdr_prev"):
-            day = f" today {px / q['cdr_prev'] - 1:+.1%}"
+            day = f" (today {px / q['cdr_prev'] - 1:+.1%})"
         elif not live and q.get("us_pre") and q.get("us_prev"):
-            day = f" pre {q['us_pre'] / q['us_prev'] - 1:+.1%}"
-        lines.append(f"{code} {units} @ {avg:.2f} -> {px:.2f}{day} P/L {money(units * (px - avg))} ({px / avg - 1:+.1%}){rk}")
+            day = f" (pre {q['us_pre'] / q['us_prev'] - 1:+.1%})"
+        lines.append(f"{'▲' if px >= avg else '▼'} {code} ×{units}  {avg:.2f} → {px:.2f}{day}\n      P/L {money(units * (px - avg))} ({px / avg - 1:+.1%}){rk}")
     return lines, value, cost
 
 
@@ -328,13 +328,13 @@ def us_quote(ticker: str) -> dict:
 
 def actions(book: dict, quotes: dict[str, dict], ranks: dict[str, int], order: list[str], today: date) -> list[str]:
     """What to do: (1) with the cash in the book, (2) general limits that do not depend on cash.  Sells always carry a quantity."""
-    out = ["1) WITH YOUR CASH"]
+    out = [f"💵 WITH YOUR CASH  (free {money(book.get('cash', 0.0) - open_buy_cost(book))})"]
     free = book.get("cash", 0.0) - open_buy_cost(book)
     held_sells = {o[0] for o in book["orders"] if o[1] == "sell"}
     for code, side, px, units, exp in book["orders"]:
         try:
             if trading_days_until(date.fromisoformat(exp), today) <= 1:
-                out.append(f"- renew {code} {side} {units} @ {px:.2f} (expires {exp}) if you still want it")
+                out.append(f"🔁 Renew {code} {side} ×{units} @ {px:.2f} - expires {exp}")
         except ValueError:
             pass
     cands = [c for c in codes(book) if quotes.get(c, {}).get("vol") and (quotes[c].get("cdr_est") or quotes[c].get("cdr_prev"))]
@@ -348,10 +348,10 @@ def actions(book: dict, quotes: dict[str, dict], ranks: dict[str, int], order: l
             if lad:
                 n_hi, hi, n_lo, lo = lad
                 rk = ranks.get(symbols(book, c)[2] or "")
-                out.append(f"- BUY {c}{f' (rank {rk})' if rk else ''}: " + (f"{n_hi} @ {hi:.2f} + " if n_hi else "")
-                           + f"{n_lo} @ {lo:.2f}  = {money(n_hi * hi + n_lo * lo)}")
+                out.append(f"🟢 BUY {c}{f' (bot #{rk})' if rk else ''}: " + (f"×{n_hi} @ {hi:.2f} + " if n_hi else "")
+                           + f"×{n_lo} @ {lo:.2f}  = {money(n_hi * hi + n_lo * lo)}")
     else:
-        out.append(f"- no new buys: free cash {money(free)} (your open buys already use the rest)")
+        out.append("✋ No new buys - your open orders already use the cash")
     for code, (units, avg) in book["hold"].items():
         q = quotes.get(code, {})
         now = q.get("cdr_est") or q.get("cdr_prev")
@@ -363,11 +363,11 @@ def actions(book: dict, quotes: dict[str, dict], ranks: dict[str, int], order: l
         qty = units // 2 if (rk and rk > 150 and gain >= 0.08) else units // 3 if gain >= 0.15 else 0
         if qty >= 1:
             px = round(max(level_for_odds(now, q["vol"], 10, 0.40, down=False), avg * 1.03), 2)   # never below cost
-            out.append(f"- SELL {qty} of {units} {code} @ {px:.2f} (+{px / avg - 1:.0%} on your cost{f', rank {rk}' if rk else ''})")
+            out.append(f"🔴 SELL {qty} of {units} {code} @ {px:.2f}  (+{px / avg - 1:.0%} on cost{f' · bot #{rk}' if rk else ''})")
     if len(out) == 1:
-        out.append("- nothing new: keep your orders")
+        out.append("✅ Nothing new - keep your orders")
 
-    out += ["", "2) GENERAL LIMITS (any cash: buy ~60% / ~30% in 2w; sell ~30% in 2w)"]
+    out += ["", "🎯 LIMIT LEVELS  (any cash)", "   buy ≈60% / ≈30% to fill in 2 weeks · sell ≈30%"]
     for c in codes(book):
         q = quotes.get(c, {})
         now = q.get("cdr_est") or q.get("cdr_prev")
@@ -375,18 +375,18 @@ def actions(book: dict, quotes: dict[str, dict], ranks: dict[str, int], order: l
             continue
         hi = level_for_odds(now, q["vol"], 10, 0.60)
         lo = level_for_odds(now, q["vol"], 10, 0.30)
-        line = f"{c} buy {hi:.2f} / {lo:.2f}"
+        line = f"• {c}  buy {hi:.2f} / {lo:.2f}"
         if c in book["hold"]:
             units = book["hold"][c][0]
             sell = max(level_for_odds(now, q["vol"], 10, 0.30, down=False), book["hold"][c][1] * 1.03)   # never below cost
-            line += f" | sell {max(1, units // 3)} of {units} @ {sell:.2f}"
+            line += f"  ·  sell {max(1, units // 3)} of {units} @ {sell:.2f}"
         out.append(line)
     extra = [t for t in order[:5] if t not in {symbols(book, c)[2] for c in codes(book)}]
     for t in extra:
         q = us_quote(t)
         now = q.get("us_pre") or q.get("us")
         if now and q.get("vol"):
-            out.append(f"{t} (bot #{ranks.get(t)}, US$) buy {level_for_odds(now, q['vol'], 10, 0.60):.2f} / "
+            out.append(f"• {t} (bot #{ranks.get(t)}, US$)  buy {level_for_odds(now, q['vol'], 10, 0.60):.2f} / "
                        f"{level_for_odds(now, q['vol'], 10, 0.30):.2f}")
     return out
 
@@ -404,29 +404,29 @@ def morning(book: dict, rank_file: str | None, now: datetime) -> tuple[str, str]
         q = quote({}, sym, premarket=True) if sym not in SYMBOLS else {}
         if q.get("us_pre") and q.get("us_prev"):
             mkt.append(f"{sym} {q['us_pre'] / q['us_prev'] - 1:+.1%}")
-    lines = actions(book, quotes, ranks, order, today) + ["", f"Pre-market {now:%H:%M} ET: " + (" ".join(mkt) or "n/a")]
+    lines = actions(book, quotes, ranks, order, today) + ["", f"🌅 PRE-MARKET {now:%H:%M} ET", "   " + (" · ".join(mkt) or "n/a")]
     if order:
-        lines.append(f"Bot top 10 (bars to {rdate}): " + " ".join(f"{i}.{t}" for i, t in enumerate(order[:10], 1)))
+        lines += ["", f"🏆 BOT TOP 10  (bars to {rdate})", "   " + " ".join(f"{i}.{t}" for i, t in enumerate(order[:10], 1))]
     hl, value, cost = holding_lines(book, quotes, ranks, live=False)
     if hl:
-        lines += ["", "YOUR BOOK (est. open)"] + hl + [f"total {money(value)}  P/L {money(value - cost)}"]
+        lines += ["", f"📊 YOUR BOOK  {money(value)} · P/L {money(value - cost)}"] + hl
     ol = order_lines(book, quotes, today, live=False)
     if ol:
-        lines += ["", "ORDERS"] + ol
+        lines += ["", "📋 YOUR ORDERS"] + ol
     free = book.get("cash", 0.0) - open_buy_cost(book)
-    lines += ["", f"cash {money(book.get('cash', 0.0))}, open buys {money(open_buy_cost(book))}, free {money(free)}"]
+    lines += ["", f"💰 Cash {money(book.get('cash', 0.0))} · open buys {money(open_buy_cost(book))} · free {money(free)}"]
     idea = [x for x in ideas(book, quotes, ranks, today) if not x.startswith(("free cash", "NVDA sell", "renew")) and "expires" not in x
             and "sell limit on part" not in x]
     if idea:
-        lines += ["", "HEADS-UP"] + [f"- {x}" for x in idea]
+        lines += ["", "⚠️ HEADS-UP"] + [f"• {x}" for x in idea]
     news = []
     movers = sorted(quotes, key=lambda c: -abs((quotes[c].get("us_pre") or 0) / (quotes[c].get("us_prev") or 1) - 1))
     for c in [x for x in book["hold"] if x in movers[:2]][:2]:
         for h in headlines(book, c, 2):
             news.append(f"{c}: {h}")
     if news:
-        lines += ["", "NEWS"] + news
-    lines += ["", "Rough odds from recent swings, not advice. Ranks lag a day; prices are live."]
+        lines += ["", "📰 NEWS"] + [f"• {x}" for x in news]
+    lines += ["", "ℹ️ Rough odds from recent swings, not advice."]
     return f"Morning plan {now:%a %b %d}", "\n".join(lines)
 
 
@@ -437,7 +437,7 @@ def eod(book: dict, rank_file: str | None, now: datetime) -> tuple[str, str]:
     hl, value, cost = holding_lines(book, quotes, ranks, live=True)
     day = sum(u * (quotes.get(c, {}).get("cdr", 0) - quotes.get(c, {}).get("cdr_prev", 0)) for c, (u, _a) in book["hold"].items()
               if quotes.get(c, {}).get("cdr") and quotes.get(c, {}).get("cdr_prev"))
-    lines = [f"Book {money(value)}, today {money(day)}, P/L {money(value - cost)}", ""] + hl
+    lines = [f"📊 BOOK {money(value)} · today {money(day)} · P/L {money(value - cost)}", ""] + hl
     filled, near = [], []
     for code, side, px, units, exp in book["orders"]:
         q = quotes.get(code, {})
@@ -448,14 +448,14 @@ def eod(book: dict, rank_file: str | None, now: datetime) -> tuple[str, str]:
         elif q.get("cdr") and abs(px / q["cdr"] - 1) <= 0.03:
             near.append(f"{code} {side} @ {px:.2f} ({px / q['cdr'] - 1:+.1%} away)")
     if filled:
-        lines += ["", "PROBABLY FILLED - check BMO, then send me the orders page so the book stays right"] + filled
+        lines += ["", "✅ PROBABLY FILLED", "   check BMO, then send me the orders page"] + [f"• {x}" for x in filled]
     if near:
-        lines += ["", "CLOSE TO FILLING"] + near
+        lines += ["", "🎯 CLOSE TO FILLING"] + [f"• {x}" for x in near]
     ol = order_lines(book, quotes, today, live=True)
     if ol:
-        lines += ["", "ORDERS"] + ol
+        lines += ["", "📋 YOUR ORDERS"] + ol
     if order:
-        lines += ["", f"Bot top 10 (bars to {rdate}): " + " ".join(f"{i}.{t}" for i, t in enumerate(order[:10], 1))]
+        lines += ["", f"🏆 BOT TOP 10  (bars to {rdate})", "   " + " ".join(f"{i}.{t}" for i, t in enumerate(order[:10], 1))]
     return f"Close {now:%a %b %d}", "\n".join(lines)
 
 
@@ -587,10 +587,10 @@ def llm_take(book: dict, quotes: dict[str, dict], ranks: dict[str, int], news: d
     with _quiet():
         out = router.complete_json(system, user, schema, max_tokens=700) or {}
     lines: list[str] = []
-    for k, head in (("overnight", "OVERNIGHT"), ("risks", "WATCH TODAY"), ("orders", "YOUR ORDERS")):
+    for k, head in (("overnight", "🌙 OVERNIGHT"), ("risks", "👀 WATCH TODAY"), ("orders", "🧾 ON YOUR ORDERS")):
         items = [str(x).strip() for x in (out.get(k) or []) if str(x).strip()]
         if items:
-            lines += [head] + [f"- {x[:220]}" for x in items[:6]] + [""]
+            lines += [head] + [f"• {x[:220]}" for x in items[:6]] + [""]
     return lines
 
 
@@ -626,11 +626,27 @@ def brief(book: dict, rank_file: str | None, send_at: str, poll: float, send_fn)
     heads = []
     for c, hs in news.items():
         heads += [f"{c}: {x}" for x in hs[:2]]
-    body = numbers + "\n\n" + "\n".join(take + (["HEADLINES"] + heads[:12] if heads else []))
+    body = numbers + "\n\n" + "\n".join(take + (["📰 HEADLINES"] + [f"• {h}" for h in heads[:12]] if heads else []))
     send_fn(title.replace("Morning plan", "Morning brief"), body, "default")
 
 
 # ----------------------------------------------------------------------------------------------------- send
+def _tags(title: str) -> str:
+    """ntfy shows these as an emoji in front of the title."""
+    t = title.lower()
+    if t.startswith("morning"):
+        return "sunrise"
+    if t.startswith("close"):
+        return "bell"
+    if "filling" in t:
+        return "white_check_mark"
+    if "near your" in t:
+        return "dart"
+    if "%" in t:
+        return "chart_with_downwards_trend" if " -" in t else "chart_with_upwards_trend"
+    return "chart_with_upwards_trend"
+
+
 def send(title: str, body: str, priority: str = "default", printer: bool = False) -> None:
     if printer:
         print(f"== {title} [{priority}]\n{body}\n")
@@ -653,7 +669,7 @@ def send(title: str, body: str, priority: str = "default", printer: bool = False
         for attempt in range(3):
             try:
                 r = requests.post(f"https://ntfy.sh/{topic}", data=p.strip().encode("utf-8"), timeout=20,
-                                  headers={"Title": t.encode("ascii", "ignore").decode(), "Priority": priority, "Tags": "chart_with_upwards_trend"})
+                                  headers={"Title": t.encode("ascii", "ignore").decode(), "Priority": priority, "Tags": _tags(title)})
                 if r.ok:
                     break
             except Exception:  # noqa: BLE001
