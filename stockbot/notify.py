@@ -396,34 +396,9 @@ def morning(book: dict, rank_file: str | None, now: datetime) -> tuple[str, str]
     for q in quotes.values():
         if q.get("us_pre") and q.get("us_prev") and q.get("cdr_prev"):
             q["cdr_est"] = q["cdr_prev"] * q["us_pre"] / q["us_prev"]   # where the CDR should open
-    mkt = []
-    for sym in ("SPY", "QQQ", "SMH"):
-        q = quote({}, sym, premarket=True) if sym not in SYMBOLS else {}
-        if q.get("us_pre") and q.get("us_prev"):
-            mkt.append(f"{sym} {q['us_pre'] / q['us_prev'] - 1:+.1%}")
-    lines = actions(book, quotes, ranks, order, today) + ["", f"🌅 PRE-MARKET {now:%H:%M} ET", "   " + (" · ".join(mkt) or "n/a")]
+    lines = actions(book, quotes, ranks, order, today)
     if order:
-        lines += ["", f"🏆 BOT TOP 10  (bars to {rdate})", "   " + " ".join(f"{i}.{t}" for i, t in enumerate(order[:10], 1))]
-    hl, value, cost = holding_lines(book, quotes, ranks, live=False)
-    if hl:
-        lines += ["", f"📊 YOUR BOOK  {money(value)} · P/L {money(value - cost)}"] + hl
-    ol = order_lines(book, quotes, today, live=False)
-    if ol:
-        lines += ["", "📋 YOUR ORDERS"] + ol
-    free = book.get("cash", 0.0) - open_buy_cost(book)
-    lines += ["", f"💰 Cash {money(book.get('cash', 0.0))} · open buys {money(open_buy_cost(book))} · free {money(free)}"]
-    idea = [x for x in ideas(book, quotes, ranks, today) if not x.startswith(("free cash", "NVDA sell", "renew")) and "expires" not in x
-            and "sell limit on part" not in x]
-    if idea:
-        lines += ["", "⚠️ HEADS-UP"] + [f"• {x}" for x in idea]
-    news = []
-    movers = sorted(quotes, key=lambda c: -abs((quotes[c].get("us_pre") or 0) / (quotes[c].get("us_prev") or 1) - 1))
-    for c in [x for x in book["hold"] if x in movers[:2]][:2]:
-        for h in headlines(book, c, 2):
-            news.append(f"{c}: {h}")
-    if news:
-        lines += ["", "📰 NEWS"] + [f"• {x}" for x in news]
-    lines += ["", "ℹ️ Rough odds from recent swings, not advice."]
+        lines += ["", f"🏆 BOT RANKING  (bars to {rdate})"] + [f"{i}. {t}" for i, t in enumerate(order[:10], 1)]
     return f"Morning plan {now:%a %b %d}", "\n".join(lines)
 
 
@@ -611,19 +586,8 @@ def brief(book: dict, rank_file: str | None, send_at: str, poll: float, send_fn)
     if not _mark("brief", now.date()):
         print("notify: brief already sent today")
         return
-    prev_close = (now - timedelta(days=3 if now.weekday() == 0 else 1)).replace(hour=16, minute=0, second=0, microsecond=0)
-    news = overnight_news(book, prev_close)
-    _rd, ranks, _order = load_ranking(rank_file)
     title, numbers = morning(book, rank_file, now)
-    quotes = {c: quote(book, c, premarket=True) for c in codes(book)}
-    for q in quotes.values():
-        if q.get("us_pre") and q.get("us_prev") and q.get("cdr_prev"):
-            q["cdr_est"] = q["cdr_prev"] * q["us_pre"] / q["us_prev"]
-    take = llm_take(book, quotes, ranks, news)
-    heads = []
-    for c, hs in news.items():
-        heads += [f"{c}: {x}" for x in hs[:2]]
-    body = numbers + "\n\n" + "\n".join(take + (["📰 HEADLINES"] + [f"• {h}" for h in heads[:12]] if heads else []))
+    body = numbers   # short on purpose: buys, sells, general buy levels, ranking
     send_fn(title.replace("Morning plan", "Morning brief"), body, "default")
 
 
