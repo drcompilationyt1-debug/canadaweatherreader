@@ -1,10 +1,8 @@
 name: watch
-# In-day alerts and the close note for the personal book (stockbot/notify.py).  Two halves a day; each schedule
-# comes as a pair (New York winter / summer time) and the script's clock check skips the one that is off-hours.
+# In-day alerts and the close note (stockbot/notify.py).  Started by an outside scheduler at 09:30 and 12:30 New York on
+# weekdays: GitHub's own cron began the morning half hours late.  Two starts because a job may run six hours at most; the
+# second waits for the first (to 12:50), then runs to 16:05 and sends the close note.
 on:
-  schedule:
-    - cron: "35 13,14 * * 1-5"   # morning half, from 09:35 New York
-    - cron: "55 16,17 * * 1-5"   # afternoon half to 16:05, then the close note
   workflow_dispatch:
     inputs:
       what:
