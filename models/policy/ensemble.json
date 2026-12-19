@@ -1,0 +1,14 @@
+{
+ "members": [
+  "ensemble/seed0/best.zip",
+  "ensemble/seed1/best.zip",
+  "ensemble/seed2/best.zip"
+ ],
+ "scores": {
+  "ensemble/seed0/best.zip": 0.6289378649692887,
+  "ensemble/seed1/best.zip": 0.1776534802511318,
+  "ensemble/seed2/best.zip": 0.6369071251823337
+ },
+ "signature": "6be046e679e9",
+ "seeds": 3
+}

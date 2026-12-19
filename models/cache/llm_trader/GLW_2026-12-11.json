@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "long", "position_size_pct": 100, "confidence": 95, "reasoning": "The long position is down -25.4%, far exceeding the -8% loss limit that requires mandatory closure. Capital protection overrides any other considerations; therefore a full exit is required."}

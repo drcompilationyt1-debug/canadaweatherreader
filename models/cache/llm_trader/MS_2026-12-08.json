@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is at -17.94% unrealised loss, far exceeding the -8% loss threshold that mandates closing to protect capital. Peak PnL was negative, so no profit protection applies. Full closure is required."}

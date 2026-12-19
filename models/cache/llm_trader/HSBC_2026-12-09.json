@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The position is down 15.06% from entry, exceeding the -8% loss limit, and the peak PnL has retraced well beyond 30%, indicating a capital preservation decision. Therefore the full position should be closed."}

@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "Unrealised loss is -11.34%, exceeding the -8% loss threshold that mandates closing the position. Risk management requires immediate full exit to protect capital."}

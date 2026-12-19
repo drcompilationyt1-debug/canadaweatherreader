@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 100, "confidence": 95, "reasoning": "Current long position is down -22.23%, far exceeding the -8% loss limit that mandates closure. Protecting capital overrides any trend considerations. Full exit is required."}

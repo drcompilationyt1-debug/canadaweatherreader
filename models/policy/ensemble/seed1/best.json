@@ -1,0 +1,19 @@
+{
+ "mean_total_return": 0.08573403975181415,
+ "mean_cagr": 0.0837320278515737,
+ "mean_sharpe": 0.3333073808588994,
+ "mean_max_drawdown": 0.17675779129735172,
+ "mean_bh_return": 0.27750013535262325,
+ "mean_bh_sharpe": 1.0428764754656608,
+ "mean_excess_return": -0.19176609560080907,
+ "mean_avg_exposure": 0.8811264910416791,
+ "mean_short_share": 0.0,
+ "mean_turnover": 8.589024310330592,
+ "median_excess_return": -0.15565390060776757,
+ "win_rate_vs_bh": 0.0,
+ "n_tickers": 24,
+ "timesteps": 186372852,
+ "score": 0.1776534802511318,
+ "signature": "6be046e679e9",
+ "eval_key": "193c65b04442"
+}

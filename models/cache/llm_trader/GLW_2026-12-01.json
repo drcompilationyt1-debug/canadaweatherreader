@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -16.34%, exceeding the -8% loss limit which mandates closing. No profit peak to consider partial take-profit. Closing fully protects capital."}

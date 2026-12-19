@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "Unrealised PnL -10.54% breaches the -8% hard stop rule, requiring full close to protect capital. Position also in longer downtrends (-13.2% 60d, -14.7% 120d) with net vote -0.06 and no multi-horizon trend agreement to justify holding or averaging down."}

@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The position is down 21.6% which exceeds the -8% loss limit, and the price trend is consistently negative across all horizons, with RSI indicating oversold but no reversal signals; capital protection takes precedence, so the position must be fully closed."}

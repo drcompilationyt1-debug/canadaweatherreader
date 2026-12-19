@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -17.91%, far exceeding the -8% loss limit that mandates closing any losing position. Capital protection overrides all other considerations, so the position must be fully exited."}
