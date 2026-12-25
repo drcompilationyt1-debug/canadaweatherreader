@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "long", "position_size_pct": 0, "confidence": 100, "reasoning": "Stop-loss triggered: unrealized PnL -20.89% exceeds -8% rule. Position held 40 days with peak PnL only -1.62%. Must protect capital."}

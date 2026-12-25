@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down 17.29%, exceeding the -8% loss limit that mandates closure. It never reached profit (peak -1.87%) and has been held for 55 days, so protecting capital requires a full exit."}

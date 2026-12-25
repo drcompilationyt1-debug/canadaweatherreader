@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down ~49% unrealised, far exceeding the -8% loss rule which mandates immediate closure to protect capital. The peak profit has already been retraced and the loss far outweighs any potential upside, so a full exit is required."}

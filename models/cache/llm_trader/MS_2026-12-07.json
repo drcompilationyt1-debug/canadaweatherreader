@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The position has a -17.40% unrealised loss, which exceeds the -8% stop\u2011loss threshold, so the entire position must be closed to protect capital."}

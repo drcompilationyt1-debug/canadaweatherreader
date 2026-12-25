@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "long", "position_size_pct": 100, "confidence": 95, "reasoning": "Unrealised PnL is -15.09%, far beyond the -8% stop\u2011loss rule. The 60\u2011day and 120\u2011day returns are strongly negative, RSI is neutral, and the aggregate strategy vote is slightly bearish. Capital protection requires closing the losing position immediately."}

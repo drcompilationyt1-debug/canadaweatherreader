@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -16.92%, exceeding the -8% loss limit that mandates immediate closure. No profit target or retracement considerations apply as the position never reached a positive peak. Closing fully protects capital."}
