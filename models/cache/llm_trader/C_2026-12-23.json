@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -17.67%, far exceeding the -8% loss limit requiring closure. It has never been profitable (peak PnL -1.47%) and trend indicators are neutral to negative. Capital protection mandates a full exit."}

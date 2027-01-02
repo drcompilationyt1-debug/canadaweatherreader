@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -14.92%, exceeding the -8% loss limit which mandates closure. The peak PnL was only +2.33% and has retraced far beyond the 30% drawdown rule. Capital protection requires exiting the position immediately."}

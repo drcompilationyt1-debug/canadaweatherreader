@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "long", "position_size_pct": 100, "confidence": 95, "reasoning": "The position is down -13.55%, exceeding the -8% loss rule which mandates closing. Multi\u2011day returns are negative, RSI is low but trend signals are weak, and the risk rule overrides any potential rebound. Closing fully protects capital."}

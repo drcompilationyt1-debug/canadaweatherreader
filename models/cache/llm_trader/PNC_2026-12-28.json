@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "Unrealised PnL is -11.56%, exceeding the -8% loss threshold. Risk management requires closing the position immediately. The loss also far exceeds the 30% retracement rule from the peak. Closing fully protects capital."}

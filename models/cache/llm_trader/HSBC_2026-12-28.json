@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 100, "reasoning": "The position is lossing 19.3% which exceeds the -8% max loss rule, and the unrealised PnL has retraced far from its peak, indicating a clear breach of risk management. Therefore the entire position must be closed."}

@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "Unrealised PnL is -23.66%, far exceeding the -8% loss limit which mandates closing the position. Protecting capital takes priority; the position is deep in loss with no positive trend signals."}

@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "Unrealised loss is -15.78%, far exceeding the -8% stop\u2011loss rule. Capital protection overrides any other considerations, so the position must be fully exited."}

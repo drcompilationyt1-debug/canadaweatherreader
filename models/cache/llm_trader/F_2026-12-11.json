@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -9.69%, exceeding the -8% loss limit requiring immediate full closure per risk rules. No further scaling or holding is allowed."}

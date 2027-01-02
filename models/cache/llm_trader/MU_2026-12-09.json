@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 98, "reasoning": "The position is down 22.68% from entry, exceeding the -8% loss limit, and the unrealised PnL has retraced far beyond 30% of its peak. Capital preservation takes priority, so the entire position must be closed immediately."}

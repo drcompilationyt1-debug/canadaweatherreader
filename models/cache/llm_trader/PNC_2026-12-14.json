@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -13.19%, exceeding the -8% loss limit requiring closure. It has also retraced far beyond the 30% pullback from its peak (+3.72% to -13.19%). Capital protection mandates a full exit."}

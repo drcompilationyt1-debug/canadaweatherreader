@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is at -17.34% unrealised loss, far exceeding the -8% loss limit that mandates closure to protect capital. Regardless of mixed signals, the risk rule requires exiting the position."}

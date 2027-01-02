@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "Unrealised loss of -17.46% exceeds the -8% loss limit, triggering mandatory closure of the position. The position never reached profit (peak PnL -0.83%) and has been held 63 days, so capital protection requires a full exit."}

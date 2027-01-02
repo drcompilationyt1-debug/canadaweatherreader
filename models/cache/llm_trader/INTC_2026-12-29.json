@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down ~46% unrealised, far exceeding the -8% loss threshold that mandates immediate closure to protect capital. The peak profit has already been erased and the position violates risk management rules, so it must be fully closed."}

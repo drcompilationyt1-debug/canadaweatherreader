@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "Unrealized PnL is -13.76%, well beyond the -8% loss stop\u2011loss rule. Position has been down since peak, no supportive multi\u2011horizon signals, and risk management mandates closing losing positions immediately."}

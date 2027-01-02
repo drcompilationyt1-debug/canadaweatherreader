@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "long", "position_size_pct": 0, "confidence": 95, "reasoning": "Position violates the -8% stop loss rule with -19.03% unrealized PnL. Peak PnL was only -0.83%, never reached profitability. Technical indicators show continued weakness (RSI 41, -25% 120d return, 27% below 52w high). Must protect capital per risk management rules."}

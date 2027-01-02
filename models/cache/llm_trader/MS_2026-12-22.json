@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 90, "reasoning": "Position has -17.79% unrealized PnL, exceeding the -8% stop-loss rule. The 60-day and 120-day returns are negative (-13.7%, -19.6%), indicating a persistent downtrend. Mixed strategy signals (net vote 0) do not support holding. Capital protection requires full exit."}

@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down 18.06% which exceeds the -8% loss threshold requiring mandatory closure. No profit peak has been reached and the risk management rule mandates protecting capital first."}

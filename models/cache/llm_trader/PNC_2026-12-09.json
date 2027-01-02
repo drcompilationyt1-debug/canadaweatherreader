@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The position is down -8.54%, exceeding the -8% stop\u2011loss rule. Capital protection requires closing any position that breaches this loss threshold. Additionally, the trade has retraced well beyond the 30% pull\u2011back from its peak. Hence a full close is mandated."}

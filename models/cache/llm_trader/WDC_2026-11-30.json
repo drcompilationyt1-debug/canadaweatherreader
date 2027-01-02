@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 100, "reasoning": "The position has an unrealised PnL of -14.14%, which significantly breaches the strict risk management rule requiring closure at -8% loss. Capital protection is the priority."}

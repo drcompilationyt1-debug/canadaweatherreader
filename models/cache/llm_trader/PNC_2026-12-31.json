@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "Hard stop-loss triggered: position down -12.93% vs -8% rule. Multi-timeframe downtrend (20d -8.1%, 60d -8.2%, 120d -19.1%) with weak mixed signals (+0.06 vote). Capital preservation requires immediate exit."}

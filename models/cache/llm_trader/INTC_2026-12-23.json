@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The position is down 47% from entry, far exceeding the -8% loss limit, indicating a breach of the stop\u2011loss rule. Capital preservation takes priority, so the entire position must be closed immediately."}

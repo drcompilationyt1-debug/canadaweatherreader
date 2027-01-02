@@ -1,0 +1,1 @@
+{"action": "FULL_CLOSE", "direction": "none", "position_size_pct": 0, "confidence": 95, "reasoning": "The long position is down -21.6% unrealised, far beyond the -8% loss limit and has retraced over 30% from its peak (+2.33% to -21.6%). Risk rules require immediate full exit to protect capital."}
